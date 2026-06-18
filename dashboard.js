@@ -1,109 +1,100 @@
 let habits = [];
 
-// page load par data load
+/* ======================
+   PAGE LOAD
+====================== */
 window.onload = function () {
-    let saved = localStorage.getItem("habits");
-    if (saved) {
-        habits = JSON.parse(saved);
-    }
-    renderHabits();
-    
+    loadHabits();
+
+    // 🔥 AUTO REFRESH EVERY 3 SECONDS
+    setInterval(() => {
+        loadHabits();
+    }, 3000);
 };
 
-// ADD HABIT
-function addHabit() {
-    let input = document.querySelector(".add-habit input");
-    let text = input.value.trim();
+/* ======================
+   LOAD HABITS FROM DB
+====================== */
 
-    if (text === "") {
-        alert("Please enter a habit");
+function loadHabits() {
+    console.log("LOAD HABITS CALLED");
+
+    let email = localStorage.getItem("user_email");
+
+    if (!email) {
+        console.log("❌ No user email found");
         return;
     }
 
-    let habit = {
-        id: Date.now(),
-        name: text,
-        status: "Pending"
-    };
+    fetch("http://localhost:5000/get-habits", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email })
+    })
+    .then(res => res.json())
+    .then(data => {
 
-    habits.push(habit);
+        console.log("SERVER DATA:", data);
 
-    saveData();
-    renderHabits();
+        habits = Array.isArray(data) ? data : [];
 
-    input.value = "";
-}
-
-// DELETE HABIT
-function deleteHabit(id) {
-    habits = habits.filter(h => h.id !== id);
-    saveData();
-    renderHabits();
-}
-
-// COMPLETE HABIT
-function completeHabit(id) {
-    habits.forEach(h => {
-        if (h.id === id) {
-            h.status = h.status === "Completed" ? "Pending" : "Completed";
+        // table update
+        if (typeof renderHabits === "function") {
+            renderHabits();
         }
-    });
 
-    saveData();
-    renderHabits();
+        // dashboard update 🔥 ADD THIS ALSO
+        updateStats();
+        updateProgress();
+        updateGoals();
+        updateSuccessRate();
+        updateStreak();
+        updateAchievements();
+
+    })
+    .catch(err => console.log("LOAD ERROR:", err));
 }
-
-// SAVE TO LOCAL STORAGE
-function saveData() {
-    localStorage.setItem("habits", JSON.stringify(habits));
-}
-function updateStats() {
-    let total = habits.length;
-    let completed = habits.filter(h => h.status === "Completed").length;
-    let pending = habits.filter(h => h.status === "Pending").length;
-
-    document.getElementById("total").innerText = total;
-    document.getElementById("completed").innerText = completed;
-    document.getElementById("pending").innerText = pending;
-}
-
-// RENDER TABLE
 function renderHabits() {
-    let table = document.querySelector("table");
 
-    let html = `
-        <tr>
-            <th>Habit</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-    `;
+    let table = document.getElementById("habitTableBody");
+
+    if (!table) return;
+
+    let html = "";
 
     habits.forEach(habit => {
         html += `
         <tr>
-            <td>${habit.name}</td>
+            <td>${habit.habit_name}</td>
             <td>${habit.status}</td>
-            <td>
-                <button class="complete-btn" onclick="completeHabit(${habit.id})">
-                    Complete
-                </button>
-
-                <button class="delete-btn" onclick="deleteHabit(${habit.id})">
-                 Delete
-                </button>
-            </td>
+            <td></td>
         </tr>
         `;
     });
 
     table.innerHTML = html;
-
-    updateProgress();
-    updateStats();   // ✔ IMPORTANT (cards update)
 }
-// PROGRESS BAR UPDATE
+
+/* ======================
+   STATS UPDATE
+====================== */
+function updateStats() {
+
+    let total = habits.length;
+    let completed = habits.filter(h => h.status === "Completed").length;
+    let pending = total - completed;
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("completed").innerText = completed;
+    document.getElementById("pending").innerText = pending;
+}
+/* ======================
+   PROGRESS BAR
+====================== */
 function updateProgress() {
+
     let total = habits.length;
     let completed = habits.filter(h => h.status === "Completed").length;
 
@@ -111,12 +102,112 @@ function updateProgress() {
 
     document.querySelector(".progress").style.width = percent + "%";
 
-    document.querySelector(".progress-section p").innerText =
+    document.getElementById("progressText").innerText =
         percent + "% Habits Completed";
 }
+
+function updateSuccessRate() {
+
+    let total = habits.length;
+
+    let completed = habits.filter(
+        h => h.status === "Completed"
+    ).length;
+
+    let rate = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    document.getElementById("successRate").innerText =
+        rate + "%";
+}
+
+function updateGoals() {
+
+    let completed = habits.filter(
+        h => h.status === "Completed"
+    ).length;
+
+    document.getElementById("dailyGoal").innerText =
+        completed + "/5";
+
+    document.getElementById("weeklyGoal").innerText =
+        completed + "/30";
+
+    document.getElementById("monthlyGoal").innerText =
+        completed + "/120";
+}
+
+function updateStreak() {
+
+    let completed = habits.filter(
+        h => h.status === "Completed"
+    ).length;
+
+    document.getElementById("currentStreak").innerText =
+        completed + " Days";
+
+    document.getElementById("bestStreak").innerText =
+        completed + " Days";
+}
+function updateAchievements() {
+
+    let total = habits.length;
+    let completed = habits.filter(h => h.status === "Completed").length;
+
+    // Gold Badge
+    let gold = completed >= 10 ? "Unlocked 🥇" : "Locked 🔒";
+
+    // Top Performer
+    let top = completed >= 20 ? "Unlocked ⭐" : "Locked 🔒";
+
+    // Level System
+    let level = Math.floor(completed / 5);
+
+    document.querySelector(".stats-cards").innerHTML = `
+        <div class="stat-card">
+            <i class="fas fa-medal"></i>
+            <h3>${gold}</h3>
+            <p>Gold Badge</p>
+        </div>
+
+        <div class="stat-card">
+            <i class="fas fa-star"></i>
+            <h3>${top}</h3>
+            <p>Top Performer</p>
+        </div>
+
+        <div class="stat-card">
+            <i class="fas fa-award"></i>
+            <h3>Level ${level}</h3>
+            <p>Habit Master</p>
+        </div>
+    `;
+}
+
+function showHabits() {
+
+    let table = document.querySelector(".habit-table");
+
+    table.style.border = "2px solid green";
+
+    table.scrollIntoView({ behavior: "smooth" });
+
+    setTimeout(() => {
+        table.style.border = "none";
+    }, 2000);
+}
+function goHabits() {
+    window.location.href = "myhabit.html";
+
+}
+window.addEventListener("storage", function () {
+    loadHabits();
+});
 function logoutUser() {
-    localStorage.removeItem("user_id");
+
     localStorage.removeItem("user_email");
+    localStorage.removeItem("user_id");
 
     window.location.href = "login.html";
 }

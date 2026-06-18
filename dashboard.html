@@ -9,172 +9,173 @@
 
 <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
 </head>
+
 <body>
 
 <div class="dashboard">
 
-    <!-- Sidebar -->
-
-   <div class="sidebar">
+<!-- SIDEBAR -->
+<div class="sidebar">
 
     <div class="logo">
         <h2>Habit Tracker</h2>
     </div>
 
     <ul>
-
-        <li>
-            <i class="fas fa-home"></i>
-            Dashboard
+        <li><i class="fas fa-home"></i> Dashboard</li>
+        <li onclick="goHabits()">
+            <i class="fas fa-list-check"></i> My Habits
         </li>
-
-        <li>
-            <i class="fas fa-list-check"></i>
-            My Habits
-        </li>
-
-        <li>
-            <i class="fas fa-user"></i>
-            Profile
-        </li>
-
+        <li><i class="fas fa-user"></i> Profile</li>
         <li onclick="logoutUser()">
-            <i class="fas fa-right-from-bracket"></i>
-            Logout
+            <i class="fas fa-right-from-bracket"></i> Logout
         </li>
-
     </ul>
 
 </div>
 
-    <!-- Main Content -->
+<!-- MAIN CONTENT -->
+<div class="main-content">
 
-    <div class="main-content">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <h1>Welcome Back 👋</h1>
 
-        <div class="top-bar">
+        <div class="profile">
+            <img src="https://i.pravatar.cc/50" alt="profile">
+            <span id="userEmail">User</span>
+        </div>
+    </div>
 
-            <h1>Welcome Back 👋</h1>
+    <!-- STATS CARDS -->
+    <div class="cards">
 
-            <div class="profile">
+        <div class="card">
+            <i class="fas fa-list"></i>
+            <h2 id="total">0</h2>
+            <p>Total Habits</p>
+        </div>
 
-                <img
-                src="https://i.pravatar.cc/50"
-                alt="profile">
+        <div class="card">
+            <i class="fas fa-check-circle"></i>
+            <h2 id="completed">0</h2>
+            <p>Completed</p>
+        </div>
 
-                <span>Ali Khan</span>
+        <div class="card">
+            <i class="fas fa-clock"></i>
+            <h2 id="pending">0</h2>
+            <p>Pending</p>
+        </div>
 
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-section">
+        <h2>Weekly Progress</h2>
+
+        <div class="progress-bar">
+            <div class="progress"></div>
+        </div>
+
+        <p id="progressText">0% Habits Completed</p>
+    </div>
+
+    <!-- STREAK -->
+    <div class="streak-section">
+
+        <div class="streak-card">
+            <i class="fas fa-fire"></i>
+            <h2 id="currentStreak">0 Days</h2>
+            <p>Current Streak</p>
+        </div>
+
+        <div class="streak-card">
+            <i class="fas fa-trophy"></i>
+            <h2 id="bestStreak">0 Days</h2>
+            <p>Best Streak</p>
+        </div>
+
+    </div>
+
+    <!-- GOALS -->
+    <div class="goal-section">
+
+        <h2>Goals</h2>
+
+        <div class="goal-box">
+
+            <div class="goal">
+                <h3>Daily</h3>
+                <p id="dailyGoal">0/5</p>
+            </div>
+
+            <div class="goal">
+                <h3>Weekly</h3>
+                <p id="weeklyGoal">0/30</p>
+            </div>
+
+            <div class="goal">
+                <h3>Monthly</h3>
+                <p id="monthlyGoal">0/120</p>
             </div>
 
         </div>
+    </div>
 
-        <!-- Cards -->
-
-        <div class="cards">
-
-            <div class="card">
-    <i class="fas fa-list"></i>
-    <h2 id="total">0</h2>
-    <p>Total Habits</p>
-</div>
-
-<div class="card">
-    <i class="fas fa-check-circle"></i>
-    <h2 id="completed">0</h2>
-    <p>Completed</p>
-</div>
-
-<div class="card">
-    <i class="fas fa-clock"></i>
-    <h2 id="pending">0</h2>
-    <p>Pending</p>
+    <!-- ADD HABIT -->
     
-</div>
 
-        </div>
 
-         <!-- Progress -->
+    <!-- STATS -->
+    <div class="stats-section">
 
-        <div class="progress-section">
+        <h2>Habit Statistics</h2>
 
-            <h2>Weekly Progress</h2>
+        <div class="stats-cards">
 
-            <div class="progress-bar">
-
-                <div class="progress"></div>
-
+            <div class="stat-card">
+                <h3 id="successRate">0%</h3>
+                <p>Success Rate</p>
             </div>
 
-            <p style="margin-top:10px;">
-                70% Habits Completed
-            </p>
-
         </div>
 
-        <!-- Add Habit -->
+    </div>
 
-        <div class="add-habit">
+    <!-- ACHIEVEMENTS -->
+    <div class="stats-section">
 
-            <h2>Add New Habit</h2>
+        <h2>Achievements</h2>
 
-            <input type="text" class="habit-input" placeholder="Enter New Habit">
+        <div class="stats-cards">
 
-<button onclick="addHabit()">
-    Add Habit
-</button>
+            <div class="stat-card">
+                <i class="fas fa-medal"></i>
+                <h3>Gold</h3>
+                <p>Consistency Badge</p>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-star"></i>
+                <h3>Top Performer</h3>
+                <p>Weekly Achievement</p>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-award"></i>
+                <h3>Level 7</h3>
+                <p>Habit Master</p>
+            </div>
+
         </div>
-
-        <!-- Habit Table -->
-
-        <div class="habit-table">
-
-            <h2>
-                            My Habits
-        </h2>
-
-        <table>
-
-            <tr>
-                <th>Habit</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-
-            <tr>
-                <td>Morning Exercise</td>
-                <td>Pending</td>
-                <td>
-                    <button class="complete-btn">Complete</button>
-                    <button class="delete-btn">Delete</button>
-                </td>
-            </tr>
-
-            <tr>
-                <td>Read Book</td>
-                <td>Completed</td>
-                <td>
-                    <button class="complete-btn">Complete</button>
-                    <button class="delete-btn">Delete</button>
-                </td>
-            </tr>
-
-            <tr>
-                <td>Drink Water</td>
-                <td>Pending</td>
-                <td>
-                    <button class="complete-btn">Complete</button>
-                    <button class="delete-btn">Delete</button>
-                </td>
-            </tr>
-
-        </table>
 
     </div>
 
 </div>
-
 </div>
+
 <script src="dashboard.js"></script>
 
 </body>
